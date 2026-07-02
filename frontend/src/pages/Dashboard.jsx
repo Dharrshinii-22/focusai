@@ -89,15 +89,16 @@ export default function Dashboard() {
     <div style={styles.container}>
       <div style={styles.header}>
         <h1 style={styles.logo}>FocusAI</h1>
-        <div style={styles.userInfo}>
-          <span>Welcome, {user?.username}</span>
+        <div style={styles.nav}>
+          <button onClick={() => navigate('/reports')} style={styles.navBtn}>Reports</button>
+          <button onClick={() => navigate('/admin')} style={styles.navBtn}>Admin</button>
+          <span style={{ color: '#fff' }}>Welcome, {user?.username}</span>
           <button onClick={handleLogout} style={styles.logoutBtn}>Logout</button>
         </div>
       </div>
 
       <div style={styles.main}>
 
-        {/* Timer Card */}
         <div style={styles.timerCard}>
           <h2>Focus Timer</h2>
           <div style={styles.timer}>{formatTime(timer)}</div>
@@ -109,7 +110,6 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Sessions Card */}
         <div style={styles.sessionsCard}>
           <h2>My Sessions</h2>
           {sessions.length === 0 ? (
@@ -127,7 +127,6 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* AI Prediction Card */}
         {prediction && (
           <div style={styles.predictionCard}>
             <h2>AI Recommendation</h2>
@@ -163,7 +162,8 @@ const styles = {
   container: { minHeight: '100vh', backgroundColor: '#f0f2f5', fontFamily: 'sans-serif' },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 32px', backgroundColor: '#4f46e5', color: '#fff' },
   logo: { margin: 0 },
-  userInfo: { display: 'flex', alignItems: 'center', gap: '16px' },
+  nav: { display: 'flex', gap: '12px', alignItems: 'center' },
+  navBtn: { padding: '8px 16px', backgroundColor: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: '8px', cursor: 'pointer' },
   logoutBtn: { padding: '8px 16px', backgroundColor: '#fff', color: '#4f46e5', border: 'none', borderRadius: '8px', cursor: 'pointer' },
   main: { padding: '32px', display: 'flex', gap: '24px', flexWrap: 'wrap' },
   timerCard: { background: '#fff', borderRadius: '12px', padding: '32px', flex: '1', minWidth: '280px', textAlign: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' },
