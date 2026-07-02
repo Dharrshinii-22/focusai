@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/axios';
+import useActivityTracker from '../hooks/useActivityTracker';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -10,6 +11,7 @@ export default function Dashboard() {
   const [activeSession, setActiveSession] = useState(null);
   const [timer, setTimer] = useState(0);
   const [message, setMessage] = useState('');
+  const [prediction, setPrediction] = useState(null);
 
   useEffect(() => {
     fetchSessions();
@@ -22,6 +24,20 @@ export default function Dashboard() {
     }
     return () => clearInterval(interval);
   }, [activeSession]);
+
+  useEffect(() => {
+    const fetchPrediction = async () => {
+      try {
+        const res = await API.get('/ml/predict');
+        setPrediction(res.data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchPrediction();
+  }, [sessions]);
+
+  useActivityTracker(activeSession);
 
   const fetchSessions = async () => {
     try {
@@ -80,6 +96,8 @@ export default function Dashboard() {
       </div>
 
       <div style={styles.main}>
+
+        {/* Timer Card */}
         <div style={styles.timerCard}>
           <h2>Focus Timer</h2>
           <div style={styles.timer}>{formatTime(timer)}</div>
@@ -91,6 +109,7 @@ export default function Dashboard() {
           )}
         </div>
 
+        {/* Sessions Card */}
         <div style={styles.sessionsCard}>
           <h2>My Sessions</h2>
           {sessions.length === 0 ? (
@@ -107,6 +126,34 @@ export default function Dashboard() {
             ))
           )}
         </div>
+
+        {/* AI Prediction Card */}
+        {prediction && (
+          <div style={styles.predictionCard}>
+            <h2>AI Recommendation</h2>
+            <div style={styles.predictionItem}>
+              <span>Predicted Focus Score</span>
+              <strong>{prediction.predicted_focus_score}</strong>
+            </div>
+            <div style={styles.predictionItem}>
+              <span>Recommended Session</span>
+              <strong>{prediction.recommended_session_duration} mins</strong>
+            </div>
+            <div style={styles.predictionItem}>
+              <span>Recommended Break</span>
+              <strong>{prediction.recommended_break_duration} mins</strong>
+            </div>
+            <div style={styles.predictionItem}>
+              <span>Best Study Time</span>
+              <strong>{prediction.optimal_study_time}</strong>
+            </div>
+            <div style={styles.predictionItem}>
+              <span>Productivity Score</span>
+              <strong>{prediction.productivity_score}</strong>
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );
@@ -125,5 +172,7 @@ const styles = {
   stopBtn: { padding: '12px 32px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '16px', cursor: 'pointer' },
   message: { color: '#4f46e5', marginBottom: '12px' },
   sessionsCard: { background: '#fff', borderRadius: '12px', padding: '32px', flex: '2', minWidth: '280px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' },
-  sessionItem: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #eee' }
+  sessionItem: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #eee' },
+  predictionCard: { background: '#fff', borderRadius: '12px', padding: '32px', flex: '1', minWidth: '280px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', borderTop: '4px solid #4f46e5' },
+  predictionItem: { display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #eee', fontSize: '14px' }
 };
